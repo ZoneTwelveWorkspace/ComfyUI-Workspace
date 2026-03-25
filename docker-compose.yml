@@ -1,0 +1,40 @@
+services:
+  research:
+    init: true
+    container_name: comfyui
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: "yanwk/comfyui-boot:cu126-slim"
+        #image: comfyui:research
+    privileged: true
+    user: root
+    network_mode: host
+    pid: host
+    ipc: host
+    entrypoint: sleep
+    command: infinity
+    cap_add:
+      - ALL
+
+    security_opt:
+      - seccomp=unconfined
+      - apparmor=unconfined
+      - label=disable
+
+    devices:
+      - /dev:/dev
+
+    volumes:
+      - "./storage:/root"
+
+    environment:
+      - CLI_ARGS=--listen
+
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ['1']
+              capabilities: [gpu]
